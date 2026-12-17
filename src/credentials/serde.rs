@@ -1,8 +1,9 @@
 use std::fmt::{self, Debug, Formatter};
 use std::mem;
 
-use jiff::Timestamp;
 use serde::Deserialize;
+use time::OffsetDateTime;
+use time::format_description::well_known::Rfc3339;
 use zeroize::Zeroize as _;
 
 use super::{Credentials, RotatingCredentials};
@@ -16,8 +17,8 @@ pub struct Ec2SecurityCredentialsMetadataResponse {
     secret: String,
     #[serde(rename = "Token")]
     token: String,
-    #[serde(rename = "Expiration")]
-    expiration: Timestamp,
+    #[serde(rename = "Expiration", deserialize_with = "deserialize_timestamp")]
+    expiration: OffsetDateTime,
 }
 
 impl Ec2SecurityCredentialsMetadataResponse {
@@ -57,7 +58,7 @@ impl Ec2SecurityCredentialsMetadataResponse {
     /// Get the expiration of the credentials of this `Ec2SecurityCredentialsMetadataResponse`
     #[inline]
     #[must_use]
-    pub const fn expiration(&self) -> Timestamp {
+    pub const fn expiration(&self) -> OffsetDateTime {
         self.expiration
     }
 
@@ -79,6 +80,14 @@ impl Ec2SecurityCredentialsMetadataResponse {
         let token = mem::take(&mut self.token);
         rotating.update(key, secret, Some(token));
     }
+}
+
+fn deserialize_timestamp<'de, D>(deserializer: D) -> Result<OffsetDateTime, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let value = String::deserialize(deserializer)?;
+    OffsetDateTime::parse(&value, &Rfc3339).map_err(serde::de::Error::custom)
 }
 
 impl Debug for Ec2SecurityCredentialsMetadataResponse {
@@ -119,10 +128,7 @@ mod tests {
         assert_eq!(deserialized.token(), "some_token");
         //                                                                  2020-12-28T23:10:09Z
         assert_eq!(
-            deserialized
-                .expiration()
-                .duration_since(Timestamp::UNIX_EPOCH)
-                .as_secs(),
+            deserialized.expiration().unix_timestamp(),
             1_609_197_009
         );
 

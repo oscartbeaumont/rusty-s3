@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use jiff::Timestamp;
+use crate::time::Timestamp;
 use url::Url;
 
 pub use self::create_bucket::CreateBucket;
@@ -68,7 +68,7 @@ pub trait S3Action<'a> {
     /// `expires_in` is ignored.
     #[must_use]
     fn sign(&self, expires_in: Duration) -> Url {
-        let now = Timestamp::now();
+        let now = crate::time::now();
         self.sign_with_time(expires_in, &now)
     }
 

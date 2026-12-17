@@ -1,7 +1,7 @@
 use std::iter;
 use std::time::Duration;
 
-use jiff::Timestamp;
+use crate::time::Timestamp;
 use url::Url;
 
 use crate::actions::Method;
@@ -110,7 +110,7 @@ mod tests {
     #[test]
     fn aws_example() {
         // Fri, 24 May 2013 00:00:00 GMT
-        let date = Timestamp::from_second(1_369_353_600).unwrap();
+        let date = crate::time::from_second(1_369_353_600).unwrap();
         let expires_in = Duration::from_secs(86400);
 
         let endpoint = "https://s3.amazonaws.com".parse().unwrap();

@@ -1,9 +1,8 @@
-use jiff::Timestamp;
+use crate::time::{Timestamp, format_iso8601, format_yyyymmdd};
 use zeroize::Zeroizing;
 
 use crate::crypto::hmac_sha256;
 use crate::hex::LowerHexWrapper;
-use crate::time::YYYYMMDD;
 
 pub(super) fn signature(
     date: &Timestamp,
@@ -11,7 +10,7 @@ pub(super) fn signature(
     region: &str,
     string_to_sign: &str,
 ) -> String {
-    let yyyymmdd = date.strftime(&YYYYMMDD).to_string();
+    let yyyymmdd = format_yyyymmdd(date).to_string();
 
     let mut raw_date = String::with_capacity("AWS4".len() + secret.len());
     raw_date.push_str("AWS4");
@@ -35,7 +34,7 @@ mod tests {
     #[test]
     fn aws_example() {
         // Fri, 24 May 2013 00:00:00 GMT
-        let date = Timestamp::from_second(1_369_353_600).unwrap();
+        let date = crate::time::from_second(1_369_353_600).unwrap();
 
         let secret = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY";
         let region = "us-east-1";

@@ -446,7 +446,7 @@ impl StdError for BucketError {}
 mod tests {
     use std::time::Duration;
 
-    use jiff::Timestamp;
+    use crate::time::Timestamp;
     use pretty_assertions::assert_eq;
 
     use super::*;
@@ -713,7 +713,7 @@ mod tests {
     /// Sign `action` at a fixed time, so that the resulting urls can be compared
     fn signed_url<'a>(action: &impl S3Action<'a>) -> Url {
         // Fri, 24 May 2013 00:00:00 GMT
-        let date = Timestamp::from_second(1_369_353_600).unwrap();
+        let date = crate::time::from_second(1_369_353_600).unwrap();
         action.sign_with_time(Duration::from_secs(86400), &date)
     }
 

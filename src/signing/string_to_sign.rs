@@ -1,12 +1,11 @@
-use jiff::Timestamp;
+use crate::time::{Timestamp, format_iso8601, format_yyyymmdd};
 
 use crate::crypto::sha256;
 use crate::hex::LowerHexWrapper;
-use crate::time::{ISO8601, YYYYMMDD};
 
 pub(super) fn string_to_sign(date: &Timestamp, region: &str, canonical_request: &str) -> String {
-    let iso8601 = date.strftime(&ISO8601);
-    let yyyymmdd = date.strftime(&YYYYMMDD);
+    let iso8601 = format_iso8601(date);
+    let yyyymmdd = format_yyyymmdd(date);
 
     let scope = format!("{yyyymmdd}/{region}/s3/aws4_request");
 
@@ -23,7 +22,7 @@ mod tests {
     #[test]
     fn aws_example() {
         // Fri, 24 May 2013 00:00:00 GMT
-        let date = Timestamp::from_second(1_369_353_600).unwrap();
+        let date = crate::time::from_second(1_369_353_600).unwrap();
 
         let region = "us-east-1";
 

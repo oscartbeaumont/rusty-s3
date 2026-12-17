@@ -2,12 +2,11 @@
 
 use std::str;
 
-use jiff::Timestamp;
+use crate::time::{Timestamp, format_iso8601, format_yyyymmdd};
 use url::Url;
 
 use crate::Method;
 use crate::sorting_iter::SortingIterator;
-use crate::time::{ISO8601, YYYYMMDD};
 
 mod canonical_request;
 mod signature;
@@ -72,13 +71,13 @@ where
     let query_string = query_string.map(|(k, value)| (k, value));
     let headers = headers.map(|(k, value)| (k, value));
 
-    let yyyymmdd = date.strftime(&YYYYMMDD);
+    let yyyymmdd = format_yyyymmdd(date);
 
     let credential = format!(
         "{}/{}/{}/{}/{}",
         key, yyyymmdd, region, "s3", "aws4_request"
     );
-    let date_str = date.strftime(&ISO8601).to_string();
+    let date_str = format_iso8601(date);
     let expires_seconds_string = expires_seconds.to_string();
 
     let host = url.host_str().expect("host is known");
@@ -170,7 +169,7 @@ mod tests {
     #[test]
     fn aws_example() {
         // Fri, 24 May 2013 00:00:00 GMT
-        let date = Timestamp::from_second(1_369_353_600).unwrap();
+        let date = crate::time::from_second(1_369_353_600).unwrap();
 
         let method = Method::Get;
         let url = "https://examplebucket.s3.amazonaws.com/test.txt"
@@ -202,7 +201,7 @@ mod tests {
     #[test]
     fn aws_example_token() {
         // Fri, 24 May 2013 00:00:00 GMT
-        let date = Timestamp::from_second(1_369_353_600).unwrap();
+        let date = crate::time::from_second(1_369_353_600).unwrap();
 
         let method = Method::Get;
         let url = "https://examplebucket.s3.amazonaws.com/test.txt"
@@ -235,7 +234,7 @@ mod tests {
     #[test]
     fn aws_headers_example() {
         // Fri, 24 May 2013 00:00:00 GMT
-        let date = Timestamp::from_second(1_369_353_600).unwrap();
+        let date = crate::time::from_second(1_369_353_600).unwrap();
 
         let method = Method::Get;
         let url = "https://examplebucket.s3.amazonaws.com/test.txt"
@@ -275,7 +274,7 @@ mod tests {
     #[test]
     fn host_header_replaces_url_host() {
         // Fri, 24 May 2013 00:00:00 GMT
-        let date = Timestamp::from_second(1_369_353_600).unwrap();
+        let date = crate::time::from_second(1_369_353_600).unwrap();
 
         let url = "https://127.0.0.1:8443/test.txt".parse().unwrap();
         let headers = [("host", "examplebucket.s3.amazonaws.com")];
@@ -300,7 +299,7 @@ mod tests {
     #[test]
     fn empty_token_is_not_signed() {
         // Fri, 24 May 2013 00:00:00 GMT
-        let date = Timestamp::from_second(1_369_353_600).unwrap();
+        let date = crate::time::from_second(1_369_353_600).unwrap();
 
         let url: Url = "https://examplebucket.s3.amazonaws.com/test.txt"
             .parse()
@@ -329,7 +328,7 @@ mod tests {
     #[test]
     fn query_value_with_space_is_percent_encoded() {
         // Fri, 24 May 2013 00:00:00 GMT
-        let date = Timestamp::from_second(1_369_353_600).unwrap();
+        let date = crate::time::from_second(1_369_353_600).unwrap();
 
         let url = "https://examplebucket.s3.amazonaws.com/test.txt"
             .parse()

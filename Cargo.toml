@@ -21,7 +21,7 @@ exclude = [
 aws-lc-rs = { version = "1.17", default-features = false, features = ["aws-lc-sys"], optional = true }
 graviola = { version = "0.4", optional = true }
 hmac = { version = "0.13", optional = true }
-jiff = { version = "1.0", default-features = false, features = ["std"] }
+time = { version = "0.3", features = ["formatting", "parsing"] }
 percent-encoding = "2.1.0"
 sha2 = { version = "0.11", default-features = false, optional = true }
 url = "2.2.0"
@@ -39,9 +39,9 @@ default = ["rustcrypto", "full"]
 aws-lc-rs = ["dep:aws-lc-rs"]
 rustcrypto = ["dep:hmac", "dep:sha2"]
 graviola = ["dep:graviola"]
-wasm_bindgen = ["jiff/js"]
+wasm_bindgen = ["time/wasm-bindgen"]
 xml = ["dep:instant-xml"]
-full = ["xml", "dep:base64", "dep:md-5", "dep:serde", "dep:serde_json", "jiff/serde"]
+full = ["xml", "dep:base64", "dep:md-5", "dep:serde", "dep:serde_json", "time/serde"]
 
 [dev-dependencies]
 tokio = { version = "1.0.1", features = ["macros", "fs", "rt-multi-thread"] }
